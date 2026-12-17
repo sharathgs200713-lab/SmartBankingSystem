@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Banking & Account Management System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">SB</div>
+                <div>
+                    <h1>Smart Banking System</h1>
+                    <p class="subtitle"&bull; </p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button id="btn-apply-interest" class="btn btn-accent" type="button">
+                    Apply Annual Interest 
+                </button>
+                <button id="btn-open-create" class="btn btn-primary" type="button">
+                    + New Account
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="demo-banner">
+            <div>
+                <strong>Demo Credentials:</strong>
+                <span class="pill">ACC1001 &bull; Savings &bull; PIN: <code>1234</code></span>
+                <span class="pill">ACC1002 &bull; Current &bull; PIN: <code>5678</code></span>
+            </div>
+            <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button">Refresh Data</button>
+        </section>
+
+        <!-- Overview KPI Cards -->
+        <section class="kpi-grid" aria-label="Bank Overview">
+            <article class="kpi-card">
+                <span class="kpi-label">Total Accounts</span>
+                <strong id="kpi-total-accounts" class="kpi-value">0</strong>
+                <span id="kpi-account-split" class="kpi-sub">0 Savings &bull; 0 Current</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">Combined Balance</span>
+                <strong id="kpi-total-balance" class="kpi-value">$0.00</strong>
+                <span class="kpi-sub">Across all active accounts</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">Loan Eligible Accounts</span>
+                <strong id="kpi-loan-eligible" class="kpi-value">0</strong>
+                <span id="kpi-max-loan-total" class="kpi-sub">Max capacity: $0.00</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label">Total Transactions</span>
+                <strong id="kpi-total-txns" class="kpi-value">0</strong>
+                <span class="kpi-sub">Logged via TransactionLogger</span>
+            </article>
+        </section>
+
+        <div class="workspace-grid">
+            <!-- Accounts Table -->
+            <section class="card table-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Registered Accounts</h2>
+                        <p class="card-subtitle"&gt;</code></p>
+                    </div>
+                    <input id="search-accounts" class="search-input" type="search" placeholder="Search by account # or holder...">
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Type</th>
+                                <th>Balance</th>
+                                <th>Account Rules</th>
+                                <th>Loan Eligibility</th>
+                                <th class="text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accounts-tbody">
+                            <tr>
+                                <td colspan="6" class="empty-cell">Loading accounts...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Action Operations Panel -->
+            <section class="card operations-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Quick Banking Operations</h2>
+                        <p class="card-subtitle"> </p>
+                    </div>
+                </div>
+
+                <div class="tabs" role="tablist">
+                    <button class="tab-btn active" data-tab="deposit" type="button">Deposit</button>
+                    <button class="tab-btn" data-tab="withdraw" type="button">Withdraw</button>
+                    <button class="tab-btn" data-tab="transfer" type="button">Transfer</button>
+                </div>
+
+                <!-- Deposit Form -->
+                <form id="form-deposit" class="tab-panel active" data-panel="deposit">
+                    <div class="form-group">
+                        <label for="dep-account">Account Number</label>
+                        <input id="dep-account" name="accountNumber" type="text" placeholder="e.g. ACC1001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dep-amount">Amount ($)</label>
+                        <input id="dep-amount" name="amount" type="number" step="0.01" placeholder="e.g. 2500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dep-remark">Remark <span class="muted">(optional — tests overloaded deposit)</span></label>
+                        <input id="dep-remark" name="remark" type="text" placeholder="e.g. Salary bonus">
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Deposit Funds</button>
+                </form>
+
+                <!-- Withdraw Form -->
+                <form id="form-withdraw" class="tab-panel" data-panel="withdraw">
+                    <div class="form-group">
+                        <label for="wd-account">Account Number</label>
+                        <input id="wd-account" name="accountNumber" type="text" placeholder="e.g. ACC1001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wd-amount">Amount ($)</label>
+                        <input id="wd-amount" name="amount" type="number" step="0.01" placeholder="e.g. 1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wd-pin">4-Digit PIN</label>
+                        <input id="wd-pin" name="pin" type="password" inputmode="numeric" placeholder="e.g. 1234" required>
+                    </div>
+                    <button class="btn btn-warning btn-block" type="submit">Withdraw Funds</button>
+                </form>
+
+                <!-- Transfer Form -->
+                <form id="form-transfer" class="tab-panel" data-panel="transfer">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tr-from">From Account</label>
+                            <input id="tr-from" name="fromAccount" type="text" placeholder="ACC1001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr-to">To Account</label>
+                            <input id="tr-to" name="toAccount" type="text" placeholder="ACC1002" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tr-amount">Amount ($)</label>
+                            <input id="tr-amount" name="amount" type="number" step="0.01" placeholder="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tr-pin">Source PIN</label>
+                            <input id="tr-pin" name="pin" type="password" inputmode="numeric" placeholder="1234" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tr-remark">Remark <span class="muted">(optional — tests overloaded transferFunds)</span></label>
+                        <input id="tr-remark" name="remark" type="text" placeholder="e.g. Rent payment">
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Transfer Funds</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <!-- Create Account Modal -->
+    <div id="create-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="create-modal-title">Create New Bank Account</h2>
+                <button class="icon-close" data-close="create-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="form-create-account" class="modal-body">
+                <div class="form-group">
+                    <label for="ca-type">Account Type</label>
+                    <select id="ca-type" name="accountType" required>
+                        <option value="SAVINGS">Savings Account (4.5% p.a., $1,000 Min Balance)</option>
+                        <option value="CURRENT">Current Account (0% interest, $10,000 Overdraft)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ca-name">Customer Full Name</label>
+                    <input id="ca-name" name="name" type="text" placeholder="e.g. Rohan Verma" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ca-email">Email Address</label>
+                        <input id="ca-email" name="email" type="email" placeholder="rohan@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ca-phone">Phone Number</label>
+                        <input id="ca-phone" name="phone" type="text" placeholder="9876543210" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ca-pin">4-Digit PIN (1000-9999)</label>
+                        <input id="ca-pin" name="pin" type="password" inputmode="numeric" placeholder="4321" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ca-deposit">Initial Deposit ($)</label>
+                        <input id="ca-deposit" name="initialDeposit" type="number" step="0.01" value="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost" data-close="create-modal" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mini Statement Drawer -->
+    <div id="statement-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stmt-title">
+        <aside class="drawer">
+            <div class="modal-header">
+                <div>
+                    <h2 id="stmt-title">Mini Statement</h2>
+                    <p id="stmt-subtitle" class="card-subtitle"></p>
+                </div>
+                <button class="icon-close" data-close="statement-drawer" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div id="stmt-account-meta" class="stmt-meta"></div>
+            <div id="stmt-list" class="stmt-list"></div>
+        </aside>
+    </div>
+
+    <!-- Annual Interest Report Modal -->
+    <div id="interest-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="int-title">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h2 id="int-title">Annual Interest Applied (Polymorphism Demo)</h2>
+                    <p class="card-subtitle">Executed via <code>BankService.applyAnnualInterestToAll()</code></p>
+                </div>
+                <button class="icon-close" data-close="interest-modal" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Holder</th>
+                                <th>Runtime Class</th>
+                                <th>Interest Credited</th>
+                                <th>New Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="interest-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" data-close="interest-modal" type="button">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
